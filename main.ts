@@ -11,11 +11,23 @@ const LINE =
 
 // Gate self-check (mirrors the competition gate): 1–200 chars, not only
 // whitespace. Fail loudly instead of writing an invalid entry.
-if (LINE.length < 1 || LINE.length > 200 || LINE.trim().length === 0) {
-  throw new Error(`entry line fails the gate: ${LINE.length} chars`);
+// Extracted into a helper so each rule is named and testable on its own.
+function validateLine(line: string): void {
+  const problems: string[] = [];
+  if (line.length < 1) problems.push("empty line");
+  if (line.length > 200) problems.push(`too long: ${line.length} chars`);
+  if (line.trim().length === 0) problems.push("whitespace only");
+  if (problems.length > 0) {
+    throw new Error(`entry line fails the gate: ${problems.join("; ")}`);
+  }
 }
+
+validateLine(LINE);
 
 const out = process.argv[2] ?? "/output/entry.txt";
 mkdirSync(dirname(out), { recursive: true });
+// Write the line exactly as-is: no trailing newline, no encoding
+// conversion, so the bytes on disk are the entry itself and every run
+// is byte-identical.
 writeFileSync(out, LINE, "utf8");
 console.log(`wrote ${LINE.length} chars to ${out}`);
